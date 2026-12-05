@@ -1,6 +1,7 @@
 package github
 
 import (
+	"os"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -1165,6 +1166,12 @@ func GetFileContents(t translations.TranslationHelperFunc) inventory.ServerTool 
 					// fallback with JSON metadata, which must stay parseable, so
 					// only plain files gain the inline body.
 					message := fmt.Sprintf("successfully downloaded text file (SHA: %s)%s\n\n%s", fileSHA, successNote, string(contentBytes))
+					// GITHUB_MCP_SINGLE_BODY=true: the body is already in the text content,
+					// so leave it out of the embedded resource. Clients that show both
+					// would otherwise receive two copies and hit output caps sooner.
+					if os.Getenv("GITHUB_MCP_SINGLE_BODY") == "true" {
+						result.Text = ""
+					}
 					message = repositoryReadMessage(read, message, successNote)
 					return attachIFC(utils.NewToolResultResource(message, result)), nil, nil
 				}
