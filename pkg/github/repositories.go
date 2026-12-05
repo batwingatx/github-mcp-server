@@ -1170,7 +1170,9 @@ func GetFileContents(t translations.TranslationHelperFunc) inventory.ServerTool 
 					// so leave it out of the embedded resource. Clients that show both
 					// would otherwise receive two copies and hit output caps sooner.
 					if os.Getenv("GITHUB_MCP_SINGLE_BODY") == "true" {
-						result.Text = ""
+						// Text must stay non-empty: an empty value is omitted from the JSON and
+						// the resource would then have neither text nor blob (invalid).
+						result.Text = "(file body is in the text content of this result)"
 					}
 					message = repositoryReadMessage(read, message, successNote)
 					return attachIFC(utils.NewToolResultResource(message, result)), nil, nil

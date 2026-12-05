@@ -55,6 +55,7 @@ func Test_GetFileContents_SingleBodyFlag(t *testing.T) {
 	resource, ok := result.Content[1].(*mcp.EmbeddedResource)
 	require.True(t, ok)
 	require.NotNil(t, resource.Resource)
-	assert.Empty(t, resource.Resource.Text)
+	assert.NotEmpty(t, resource.Resource.Text)
+	assert.NotContains(t, resource.Resource.Text, fileBody)
 	assert.NotEmpty(t, resource.Resource.URI)
 }
